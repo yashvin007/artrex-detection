@@ -1,0 +1,3 @@
+index=artex event_type=priv action=group_add group IN ("sudo","root","admin","wheel")
+| eval severity=if(match(actor,"^(www-data|apache|tomcat|nobody)$"),"critical","high")
+| table _time user group actor severity

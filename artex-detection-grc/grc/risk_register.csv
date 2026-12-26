@@ -1,0 +1,6 @@
+ID,Risk,Likelihood,Impact,Score,Treatment
+R1,Weak passwords allow spraying to succeed leading to account takeover,4,4,16,MFA; lockout; D1
+R2,Unpatched web app is exploited leading to server compromise,4,5,20,Patching; input validation; D2
+R3,Writable web folder allows a web shell giving persistent access,3,5,15,Restrict writes; D3
+R4,Over-permissive accounts allow privilege change giving full control,3,5,15,Least privilege; D4
+R5,Open outbound rules allow unusual connections leading to data loss,3,4,12,Egress filtering; D5

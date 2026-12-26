@@ -1,0 +1,87 @@
+<dashboard version="1.1">
+  <label>ARTEX Detection and Risk</label>
+  <row>
+    <panel>
+      <title>D1 Password spraying</title>
+      <table>
+        <search>
+          <query><![CDATA[index=artex event_type=auth action=failure
+| bin _time span=5m
+| stats dc(user) as users_tried count as failures by _time src_ip
+| where users_tried>=8 AND failures/users_tried<=3]]></query>
+          <earliest>-24h</earliest>
+          <latest>now</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>D2 Web exploitation attempts</title>
+      <table>
+        <search>
+          <query><![CDATA[index=artex event_type=web
+| eval decoded=lower(urldecode(uri))
+| where match(decoded,"(\.\./|union\s+select|<script|/etc/passwd)")
+| stats count values(uri) as uris values(status) as statuses by src_ip]]></query>
+          <earliest>-24h</earliest>
+          <latest>now</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>D3 Possible web shells</title>
+      <table>
+        <search>
+          <query><![CDATA[index=artex event_type=file action=created process IN ("apache2","httpd","nginx","tomcat")
+| regex path="^/var/www/.*\.(php|jsp|aspx)$"
+| table _time path process]]></query>
+          <earliest>-24h</earliest>
+          <latest>now</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>D4 Privileged group changes</title>
+      <table>
+        <search>
+          <query><![CDATA[index=artex event_type=priv action=group_add group IN ("sudo","root","admin","wheel")
+| eval severity=if(match(actor,"^(www-data|apache|tomcat|nobody)$"),"critical","high")
+| table _time user group actor severity]]></query>
+          <earliest>-24h</earliest>
+          <latest>now</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>D5 Unusual outbound traffic</title>
+      <table>
+        <search>
+          <query><![CDATA[index=artex event_type=net direction=outbound src_ip=192.168.56.20
+| where NOT cidrmatch("192.168.56.0/24",dest_ip) AND NOT in(dest_port,53,80,123,443)
+| stats count sum(bytes_out) as total_bytes by src_ip dest_ip dest_port]]></query>
+          <earliest>-24h</earliest>
+          <latest>now</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Events over time</title>
+      <chart>
+        <search>
+          <query><![CDATA[index=artex sourcetype=artex:sim | timechart span=5m count by event_type]]></query>
+          <earliest>-24h</earliest>
+          <latest>now</latest>
+        </search>
+      </chart>
+    </panel>
+  </row>
+</dashboard>

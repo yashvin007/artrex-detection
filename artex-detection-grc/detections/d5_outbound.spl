@@ -1,0 +1,3 @@
+index=artex event_type=net direction=outbound src_ip=192.168.56.20
+| where NOT cidrmatch("192.168.56.0/24",dest_ip) AND NOT in(dest_port,53,80,123,443)
+| stats count sum(bytes_out) as total_bytes by src_ip dest_ip dest_port

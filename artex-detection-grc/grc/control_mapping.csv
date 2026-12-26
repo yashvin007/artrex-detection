@@ -1,0 +1,6 @@
+Detection,NIST CSF 2.0,ISO 27001:2022 Annex A,Evidence
+D1,PR.AA-03; DE.CM-03,A.5.17; A.8.5; A.8.16,Search result; lockout policy
+D2,DE.CM-09; ID.RA-01,A.8.8; A.8.26,Search result; patch record
+D3,DE.CM-09,A.8.7; A.8.16,Search result; folder permissions
+D4,PR.AA-05,A.8.2,Search result; approval ticket
+D5,DE.CM-01,A.8.20; A.8.16,Search result; egress rules
